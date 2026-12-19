@@ -36,7 +36,12 @@ export default async function HomePage() {
       {/* 1–2. Hero (day → night) with benefits overlay */}
       <HeroScroll
         scene={
-          <Image src="/placeholders/living.svg" alt="" fill priority aria-hidden className="object-cover" />
+          <>
+            {/* Demo stock photo (public/placeholders/photos/CREDITS.md) — replace before launch. */}
+            <Image src="/placeholders/photos/hero-living.jpg" alt="" fill priority sizes="100vw" aria-hidden className="object-cover object-[70%_50%]" />
+            {/* Light scrim behind the headline so dark text stays readable over the photo. */}
+            <div aria-hidden className="absolute inset-0 bg-linear-to-r from-background/80 via-background/40 to-transparent" />
+          </>
         }
       >
         <div className="mx-auto flex h-full max-w-7xl flex-col justify-between px-6 pt-16 pb-6">
@@ -145,7 +150,7 @@ export default async function HomePage() {
             </Button>
           </div>
           <div className="relative min-h-64">
-            <Image src="/placeholders/ceramics.svg" alt="" fill sizes="50vw" className="object-cover" />
+            <Image src="/placeholders/photos/speckled-mug-set-1.jpg" alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
           </div>
         </section>
 

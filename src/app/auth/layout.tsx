@@ -1,11 +1,13 @@
+import Image from "next/image";
+
 import { Logo } from "@/components/shop/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/auth">) {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <aside className="relative hidden overflow-hidden bg-secondary lg:block">
-        {/* Placeholder image (E4); replaced by a real photo via ImageKit. */}
-        <div className="absolute inset-0 bg-[url('/placeholders/living.svg')] bg-cover bg-center opacity-70" />
+        {/* Demo stock photo (public/placeholders/photos/CREDITS.md) — replace before launch. */}
+        <Image src="/placeholders/photos/cove-boucle-lounge-chair-1.jpg" alt="" fill sizes="50vw" aria-hidden className="object-cover" />
         <figure className="absolute inset-x-12 bottom-12 space-y-3 rounded-2xl bg-background/80 p-8 backdrop-blur">
           <blockquote className="font-heading text-2xl leading-snug italic">
             «Гэр бол хамгийн чимээгүй тансаглал.»

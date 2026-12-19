@@ -1,8 +1,41 @@
 /**
  * Seed catalog (prompt §12, prices approved in D2). All copy is SAMPLE content.
- * Images are local SVG placeholders (E4) until real photos are uploaded via ImageKit.
+ * Images are DEMO stock photos from Unsplash (public/placeholders/photos, credits in
+ * CREDITS.md there) — they are not photos of the actual goods. Replace them with real
+ * product photos via the admin uploader (ImageKit) before launch.
  */
 import type { ProductColor, ProductSpec } from "../src/db/schema";
+
+/** Number of demo photos per product slug: files are `/placeholders/photos/<slug>-<n>.jpg`, n = 1..count. */
+const SEED_PHOTO_COUNT: Record<string, number> = {
+  "arc-walnut-side-table": 1,
+  "pleated-linen-table-lamp": 1,
+  "dune-stoneware-vase": 2,
+  "merino-crew-sweater": 2,
+  "cove-boucle-lounge-chair": 2,
+  "travertine-dome-lamp": 1,
+  "terra-vase-trio": 2,
+  "waffle-wool-throw": 2,
+  "cable-knit-cardigan": 1,
+  "everyday-leather-tote": 1,
+  "speckled-mug-set": 1,
+  "cashmere-rib-beanie": 1,
+};
+
+export function seedImages(slug: string): string[] {
+  const n = SEED_PHOTO_COUNT[slug] ?? 0;
+  return Array.from({ length: n }, (_, i) => `/placeholders/photos/${slug}-${i + 1}.jpg`);
+}
+
+/** Category tile image: the first photo of a representative product. */
+export const SEED_CATEGORY_IMAGE: Record<string, string> = {
+  living: "/placeholders/photos/cove-boucle-lounge-chair-2.jpg",
+  lighting: "/placeholders/photos/pleated-linen-table-lamp-1.jpg",
+  ceramics: "/placeholders/photos/dune-stoneware-vase-1.jpg",
+  textiles: "/placeholders/photos/waffle-wool-throw-2.jpg",
+  knitwear: "/placeholders/photos/cable-knit-cardigan-1.jpg",
+  accessories: "/placeholders/photos/everyday-leather-tote-1.jpg",
+};
 
 export const SEED_CATEGORIES = [
   { slug: "living", name: "Тавилга", description: "Удаан эдэлгээтэй, байгалийн материалтай тавилга." },

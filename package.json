@@ -11,6 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
+    "db:demo-photos": "tsx scripts/apply-demo-photos.ts",
     "db:checksum": "tsx scripts/db-checksum.ts",
     "db:studio": "drizzle-kit studio",
     "test": "vitest run",
