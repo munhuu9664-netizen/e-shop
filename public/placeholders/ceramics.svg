@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Placeholder">
+  <rect width="400" height="500" fill="#e6dccb"/>
+  <path d="M170 170h60v30c40 20 50 80 30 150-8 30-30 50-60 50s-52-20-60-50c-20-70-10-130 30-150z" fill="none" stroke="#a8754f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>
+  <text x="200" y="470" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#a8754f" opacity="0.7">placeholder</text>
+</svg>
