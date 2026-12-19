@@ -18,8 +18,10 @@ import {
   REVIEW_TEXT,
   RURAL_PLACES,
   SEED_CATEGORIES,
+  SEED_CATEGORY_IMAGE,
   SEED_PRODUCTS,
   UB_DISTRICTS,
+  seedImages,
 } from "./seed-data";
 
 config({ path: ".env.local" });
@@ -111,7 +113,7 @@ async function main() {
             slug: c.slug,
             name: c.name,
             description: c.description,
-            imageUrl: `/placeholders/${c.slug}.svg`,
+            imageUrl: SEED_CATEGORY_IMAGE[c.slug] ?? `/placeholders/${c.slug}.svg`,
             position: i,
           })),
         )
@@ -124,7 +126,9 @@ async function main() {
 
       for (const [pi, p] of SEED_PRODUCTS.entries()) {
         const createdAt = daysBefore(ANCHOR, 120 - pi);
-        const imageUrl = `/placeholders/${p.category}.svg`;
+        const photos = seedImages(p.slug);
+        const images = photos.length ? photos : [`/placeholders/${p.category}.svg`];
+        const imageUrl = images[0];
         const [prod] = await tx
           .insert(s.products)
           .values({
@@ -173,7 +177,9 @@ async function main() {
           });
         variantPool.push(...variants.map((v) => ({ ...v, name: p.name, imageUrl, ubOnly: !!p.ulaanbaatarOnly })));
 
-        await tx.insert(s.productMedia).values({ productId: prod.id, type: "image", url: imageUrl, alt: p.name, position: 0 });
+        await tx
+          .insert(s.productMedia)
+          .values(images.map((url, position) => ({ productId: prod.id, type: "image" as const, url, alt: p.name, position })));
 
         // 3–6 sample reviews, skewed positive. Never in catalog-only (production) seeds: they are fabricated (E2).
         if (catalogOnly) continue;
