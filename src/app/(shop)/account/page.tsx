@@ -71,11 +71,18 @@ export default async function AccountPage() {
         {orders.length ? <OrderList orders={orders} /> : <NoOrders />}
       </section>
 
-      {/* Stylist conversations arrive in phase 8; the block is reserved here. */}
-      <Card title="AI stylist-тэй хийсэн яриа">
+      {/* Chats are never stored (prompt §12), so this block only explains that and opens the stylist. */}
+      <Card
+        title="AI стилисттэй хийсэн яриа"
+        action={
+          <Link href="/account?stylist=1" scroll={false} className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            Ярилцах
+          </Link>
+        }
+      >
         <div className="flex items-center gap-3 text-sm text-muted-foreground" data-testid="ai-history-empty">
           <SparklesIcon className="size-5 shrink-0 text-caramel" strokeWidth={1.5} />
-          <p>Одоогоор яриа алга. Stylist удахгүй нээгдэнэ — та бараа сонгох, хослуулах зөвлөгөө авах боломжтой болно.</p>
+          <p>Яриа хадгалагддаггүй тул энд түүх харагдахгүй. Стилистээс бараа сонгох, хослуулах зөвлөгөө авч, захиалгынхаа төлөвийг асууж болно.</p>
         </div>
       </Card>
 

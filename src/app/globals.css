@@ -2,6 +2,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Visual search (demo) scan line: sweeps top → bottom. */
+@keyframes visual-scan {
+  0% { top: -33%; }
+  100% { top: 100%; }
+}
+
 /* Dark tokens are used ONLY inside <footer className="dark"> (espresso footer). */
 @custom-variant dark (&:is(.dark *));
 

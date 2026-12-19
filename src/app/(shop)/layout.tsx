@@ -4,6 +4,7 @@ import { CompareTray } from "@/components/shop/compare-tray";
 import { ShopProvider } from "@/components/shop/shop-provider";
 import { SiteFooter } from "@/components/shop/site-footer";
 import { SiteHeader } from "@/components/shop/site-header";
+import { StylistProvider, StylistUrlOpener } from "@/components/stylist/stylist-provider";
 import { getShopState } from "@/server/cart";
 
 export default function ShopLayout({ children }: LayoutProps<"/">) {
@@ -12,13 +13,18 @@ export default function ShopLayout({ children }: LayoutProps<"/">) {
   const statePromise = getShopState();
   return (
     <ShopProvider statePromise={statePromise}>
-      <SiteHeader />
-      <div className="flex flex-1 flex-col">{children}</div>
-      <SiteFooter />
-      <CartDrawer />
-      <Suspense fallback={null}>
-        <CompareTray />
-      </Suspense>
+      <StylistProvider>
+        <SiteHeader />
+        <div className="flex flex-1 flex-col">{children}</div>
+        <SiteFooter />
+        <CartDrawer />
+        <Suspense fallback={null}>
+          <CompareTray />
+        </Suspense>
+        <Suspense fallback={null}>
+          <StylistUrlOpener />
+        </Suspense>
+      </StylistProvider>
     </ShopProvider>
   );
 }

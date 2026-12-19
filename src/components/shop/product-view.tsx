@@ -12,6 +12,7 @@ import { CompareToggle } from "./compare-tray";
 import { Price } from "./price";
 import { hlsUrlFor } from "@/lib/imagekit";
 import { ProductVideo } from "./product-video";
+import { useStylist } from "@/components/stylist/stylist-provider";
 import { useShopActions } from "./shop-provider";
 import { Stars } from "./stars";
 import { WishlistButton } from "./wishlist-button";
@@ -24,6 +25,7 @@ export function ProductView({ product, children }: { product: CatalogProduct; ch
   const [sizeError, setSizeError] = useState(false);
   const [qty, setQty] = useState(1);
   const shop = useShopActions();
+  const stylist = useStylist();
   const needsSize = product.sizes.length > 0;
 
   const slides = useMemo(() => {
@@ -72,8 +74,6 @@ export function ProductView({ product, children }: { product: CatalogProduct; ch
       { openDrawer: true },
     );
   }
-  // The AI stylist arrives in phase 8.
-  const later = (what: string) => () => toast.info(`${what} удахгүй нэмэгдэнэ.`);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
@@ -205,7 +205,7 @@ export function ProductView({ product, children }: { product: CatalogProduct; ch
           <div className="flex flex-wrap gap-2">
             <WishlistButton productId={product.id} />
             <CompareToggle item={{ id: product.id, slug: product.slug, name: product.name, image: product.images[0]?.url ?? null }} />
-            <Button variant="outline" className="rounded-full" onClick={later("Стилист")}>
+            <Button variant="outline" className="rounded-full" onClick={() => stylist.open(`«${product.name}»-ийг юутай хослуулбал гоё вэ?`)}>
               <SparklesIcon /> Стилистээс асуух
             </Button>
           </div>

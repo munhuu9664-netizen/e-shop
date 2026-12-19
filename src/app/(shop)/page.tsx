@@ -38,7 +38,9 @@ export default async function HomePage() {
         scene={
           <>
             {/* Demo stock photo (public/placeholders/photos/CREDITS.md) — replace before launch. */}
-            <Image src="/placeholders/photos/hero-living.jpg" alt="" fill priority sizes="100vw" aria-hidden className="object-cover object-[70%_50%]" />
+            <div className="absolute inset-0">
+              <Image src="/placeholders/photos/hero-living.jpg" alt="" fill priority sizes="100vw" aria-hidden className="object-cover object-[70%_50%]" />
+            </div>
             {/* Light scrim behind the headline so dark text stays readable over the photo. */}
             <div aria-hidden className="absolute inset-0 bg-linear-to-r from-background/80 via-background/40 to-transparent" />
           </>
@@ -166,7 +168,7 @@ export default async function HomePage() {
             <p className="max-w-md text-muted-foreground">
               Өрөөгөө тайлбарлаад зөвлөгөө ав. Стилист манай бараанаас санал болгоно, захиалгын төлөвийг ч хэлж өгнө.
             </p>
-            <Button variant="outline" className="h-11 rounded-full px-6" render={<Link href="/?stylist=1" />}>
+            <Button variant="outline" className="h-11 rounded-full px-6" render={<Link href="/?stylist=1" scroll={false} />}>
               Стилисттэй ярилцах
             </Button>
           </div>
