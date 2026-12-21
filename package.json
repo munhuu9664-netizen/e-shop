@@ -14,6 +14,7 @@
     "db:demo-photos": "tsx scripts/apply-demo-photos.ts",
     "db:checksum": "tsx scripts/db-checksum.ts",
     "db:studio": "drizzle-kit studio",
+    "admin": "tsx scripts/make-admin.ts",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:e2e": "playwright test"
