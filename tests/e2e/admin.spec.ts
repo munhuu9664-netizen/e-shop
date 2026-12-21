@@ -106,7 +106,12 @@ test("admin: fulfil, refund, finance CSV", async ({ page, browser }, info) => {
   const email = await signUp(page, `${info.project.name}-admin`, "/account");
   await makeAdmin(email);
 
-  await page.goto("/admin");
+  // Through the account menu (it used to throw on open: label outside a Menu.Group).
+  await page.goto("/");
+  await page.getByRole("button", { name: "Миний бүртгэл" }).click();
+  await expect(page.getByRole("menu")).toContainText("Admin E2E");
+  await page.getByRole("menuitem", { name: "Хяналтын самбар" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { name: "Хяналтын самбар" })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByTestId("kpi-revenue")).toHaveText(/₮$/);

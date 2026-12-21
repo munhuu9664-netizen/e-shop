@@ -9,6 +9,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -84,19 +85,22 @@ export function AccountMenu({ user, isAdmin }: { user: { name: string; email: st
         <UserIcon />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="truncate">{user.name || user.email}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/account" />}>
-          <UserIcon /> Миний бүртгэл
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href="/account/orders" />}>
-          <PackageIcon /> Захиалгууд
-        </DropdownMenuItem>
-        {isAdmin && (
-          <DropdownMenuItem render={<Link href="/admin" />}>
-            <LayoutDashboardIcon /> Хяналтын самбар
+        {/* Base UI: a group label must sit inside a Menu.Group, or opening the menu throws. */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate">{user.name || user.email}</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link href="/account" />}>
+            <UserIcon /> Миний бүртгэл
           </DropdownMenuItem>
-        )}
+          <DropdownMenuItem render={<Link href="/account/orders" />}>
+            <PackageIcon /> Захиалгууд
+          </DropdownMenuItem>
+          {isAdmin && (
+            <DropdownMenuItem render={<Link href="/admin" />}>
+              <LayoutDashboardIcon /> Хяналтын самбар
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={async () => {
