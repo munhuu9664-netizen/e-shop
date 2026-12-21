@@ -6,6 +6,9 @@ import { ProductCard } from "@/components/shop/product-card";
 import { ProductDetails } from "@/components/shop/product-details";
 import { ProductReviews } from "@/components/shop/product-reviews";
 import { ProductView } from "@/components/shop/product-view";
+import type { CatalogProduct } from "@/lib/catalog-types";
+import { SHOW_SAMPLE_CONTENT } from "@/lib/flags";
+import { siteUrl } from "@/lib/site-url";
 import { getActiveCatalog, getProductBySlug, getSimilarProducts } from "@/server/catalog";
 
 export async function generateStaticParams() {
@@ -66,6 +69,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
 
   return (
     <main className="mx-auto w-full max-w-7xl space-y-20 px-4 py-8 sm:px-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: productJsonLd(product) }} />
       <div className="space-y-6">
         <nav aria-label="Замын мөр" className="text-xs text-muted-foreground">
           <Link href="/products" className="hover:text-foreground">
@@ -97,4 +101,35 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
       )}
     </main>
   );
+}
+
+/**
+ * schema.org Product for search results. `<` is escaped so a product text can never close
+ * the script tag. Ratings only in production: elsewhere they include sample reviews.
+ */
+function productJsonLd(p: CatalogProduct): string {
+  const site = siteUrl();
+  const abs = (u: string) => (u.startsWith("http") ? u : `${site}${u}`);
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.seoDescription || p.description.slice(0, 300),
+    sku: p.variants[0]?.sku,
+    brand: p.brand ? { "@type": "Brand", name: p.brand } : undefined,
+    category: p.categoryName,
+    image: p.images.slice(0, 4).map((i) => abs(i.url)),
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "MNT",
+      lowPrice: p.minPriceMnt,
+      highPrice: p.maxPriceMnt,
+      offerCount: p.variants.length,
+      availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `${site}/products/${p.slug}`,
+    },
+    aggregateRating:
+      !SHOW_SAMPLE_CONTENT && p.ratingCount > 0 ? { "@type": "AggregateRating", ratingValue: p.ratingAvg, reviewCount: p.ratingCount } : undefined,
+  };
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }

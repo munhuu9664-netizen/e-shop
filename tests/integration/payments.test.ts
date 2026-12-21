@@ -104,6 +104,7 @@ d("payments (phase 5)", () => {
       await db.delete(schema.ebarimtReceipts).where(inArray(schema.ebarimtReceipts.orderId, oids));
       await db.delete(schema.paymentEvents).where(inArray(schema.paymentEvents.orderId, oids));
       await db.delete(schema.payments).where(inArray(schema.payments.orderId, oids));
+      await db.delete(schema.emailOutbox).where(inArray(schema.emailOutbox.orderId, oids));
       await db.delete(schema.orders).where(inArray(schema.orders.id, oids));
     }
     await setStock(v1, 1);
@@ -119,12 +120,16 @@ d("payments (phase 5)", () => {
         await db.delete(schema.ebarimtReceipts).where(inArray(schema.ebarimtReceipts.orderId, oids));
       await db.delete(schema.paymentEvents).where(inArray(schema.paymentEvents.orderId, oids));
         await db.delete(schema.payments).where(inArray(schema.payments.orderId, oids));
+        await db.delete(schema.emailOutbox).where(inArray(schema.emailOutbox.orderId, oids));
         await db.delete(schema.orders).where(inArray(schema.orders.id, oids));
       }
       await db.delete(authUsers).where(inArray(authUsers.id, ids));
     }
     await db.execute(sql`DELETE FROM payment_events WHERE type = 'signature_invalid' AND processed_at > now() - interval '1 hour' AND order_id IS NULL`);
-    if (productId) await db.delete(schema.products).where(eq(schema.products.id, productId));
+    if (productId) {
+      await db.execute(sql`DELETE FROM email_outbox WHERE kind = 'low_stock' AND (payload->>'variantId')::int IN (SELECT id FROM product_variants WHERE product_id = ${productId})`);
+      await db.delete(schema.products).where(eq(schema.products.id, productId));
+    }
     if (categoryId) await db.delete(schema.categories).where(eq(schema.categories.id, categoryId));
     await db.$client.end();
   });

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { advanceOrderAction, cancelPendingAction, type ActionState } from "@/server/admin-actions";
+import { advanceOrderAction, cancelPendingAction, resendOrderEmailAction, type ActionState } from "@/server/admin-actions";
 
 const NEXT_LABEL = { processing: "Бэлтгэж эхлэх", shipped: "Хүргэлтэд гаргах", delivered: "Хүргэгдсэн гэж тэмдэглэх" } as const;
 
@@ -99,5 +99,28 @@ export function CancelPendingButton({ orderId }: { orderId: number }) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** "Send again": queues a fresh copy; the log below shows when it really went out. */
+export function ResendEmailButton({ orderId, kind, label }: { orderId: number; kind: "order_confirmation" | "order_shipped" | "order_delivered"; label: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="rounded-full"
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await resendOrderEmailAction({ orderId, kind });
+          if (r?.ok) toast.success("Имэйл илгээх дараалалд орлоо.");
+          else toast.error(r?.error ?? "Алдаа гарлаа.");
+        })
+      }
+    >
+      {label}
+    </Button>
   );
 }

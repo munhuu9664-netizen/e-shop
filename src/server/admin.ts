@@ -174,6 +174,13 @@ export async function adminOrder(id: number) {
   return { ...o, items, events: events.map((e) => ({ ...e, actorLabel: actorLabel(e.actor, adminEmail) })), payments, refunds, receipts };
 }
 
+/** Outbox rows of one order (admin order page: what really went out). */
+export async function orderEmails(orderId: number) {
+  return q<{ id: number; kind: string; status: string; to_email: string | null; attempts: number; last_error: string | null; sent_at: Date | null; created_at: Date }>(sql`
+    SELECT id, kind, status::text, to_email, attempts, last_error, sent_at, created_at
+    FROM email_outbox WHERE order_id = ${orderId} ORDER BY id`);
+}
+
 function actorLabel(actor: string, emails: Map<string, string>) {
   if (actor === "system") return "Систем";
   if (actor === "customer") return "Хэрэглэгч";

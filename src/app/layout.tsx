@@ -25,7 +25,8 @@ const literata = Literata({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
-  openGraph: { siteName: STORE_NAME, locale: "mn_MN", type: "website" },
+  // Default share image; products and categories set their own. Demo photo: replace before launch.
+  openGraph: { siteName: STORE_NAME, locale: "mn_MN", type: "website", images: [{ url: "/placeholders/photos/cove-boucle-lounge-chair-1.jpg", alt: STORE_NAME }] },
   title: { default: `${STORE_NAME} — ${STORE_TAGLINE}`, template: `%s · ${STORE_NAME}` },
   description: STORE_TAGLINE,
 };

@@ -89,6 +89,8 @@ export const paymentEventSource = pgEnum("payment_event_source", [
 ]);
 // pending → issued → return_pending → returned; failed = gave up (admin sees it, cron stops).
 export const ebarimtStatus = pgEnum("ebarimt_status", ["pending", "issued", "failed", "returned", "return_pending"]);
+// pending → sent; failed = gave up after retries or a permanent error; skipped = never sent on purpose.
+export const emailStatus = pgEnum("email_status", ["pending", "sent", "failed", "skipped"]);
 
 // ---------------------------------------------------------------------------
 // Catalog
@@ -302,6 +304,35 @@ export const orderEvents = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
+);
+
+/**
+ * Transactional email outbox (phase 9). Rows are inserted in the same transaction as the
+ * state change they announce, sent right after the response (`after()`), and retried by
+ * the reconcile cron. `dedupeKey` is also Resend's Idempotency-Key.
+ * `toEmail` null = the owner (ADMIN_ALERT_EMAIL, resolved when sending).
+ */
+export const emailOutbox = pgTable(
+  "email_outbox",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    dedupeKey: text().notNull().unique(),
+    kind: text().notNull(), // order_confirmation | order_shipped | order_delivered | order_refunded | low_stock | admin_alert
+    orderId: integer().references(() => orders.id, { onDelete: "set null" }),
+    toEmail: text(),
+    payload: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    status: emailStatus().notNull().default("pending"),
+    attempts: integer().notNull().default(0),
+    nextAttemptAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastError: text(),
+    providerId: text(),
+    sentAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("email_outbox_due_idx").on(t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
+    index("email_outbox_order_idx").on(t.orderId),
+  ],
 );
 
 // ---------------------------------------------------------------------------

@@ -108,6 +108,7 @@ test("admin: fulfil, refund, finance CSV", async ({ page, browser }, info) => {
 
   await page.goto("/admin");
   await expect(page.getByRole("heading", { name: "Хяналтын самбар" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(page.getByTestId("kpi-revenue")).toHaveText(/₮$/);
 
   await page.goto(`/admin/orders?q=ORD-${orderId}`);
@@ -150,6 +151,17 @@ test("admin: fulfil, refund, finance CSV", async ({ page, browser }, info) => {
 
   await expect(page.getByTestId("order-activity")).toContainText("Буцаалт бүртгэв");
   await expect(page.getByTestId("order-activity")).toContainText(email);
+
+  // Phase 9: shipped / delivered / refund emails are queued; the seed-style buyer address
+  // (@example.com) is never mailed, and the log says so instead of claiming a send.
+  const emails = page.getByTestId("admin-emails");
+  for (const kind of ["Захиалгын баталгаажуулалт", "Хүргэлтэд гарсан", "Хүргэгдсэн", "Буцаалт"]) await expect(emails).toContainText(kind);
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByTestId("admin-emails").getByText("Хүлээгдэж буй")).toHaveCount(0, { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await expect(page.getByTestId("admin-emails")).toContainText("туршилтын хаяг");
+  await expect(page.getByTestId("order-activity")).not.toContainText("Имэйл илгээв");
 
   // Finance CSV includes the order with fees and the refund.
   const csv = await page.request.get("/admin/finance/export");

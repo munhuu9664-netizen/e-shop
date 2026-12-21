@@ -69,6 +69,7 @@ d("admin, refunds, eBarimt (phase 6)", () => {
     await db.delete(schema.refunds).where(inArray(schema.refunds.orderId, oids));
     await db.delete(schema.paymentEvents).where(inArray(schema.paymentEvents.orderId, oids));
     await db.delete(schema.payments).where(inArray(schema.payments.orderId, oids));
+    await db.delete(schema.emailOutbox).where(inArray(schema.emailOutbox.orderId, oids));
     await db.delete(schema.orders).where(inArray(schema.orders.id, oids));
   };
 
@@ -107,7 +108,10 @@ d("admin, refunds, eBarimt (phase 6)", () => {
       await cleanOrders();
       await db.delete(authUsers).where(eq(authUsers.id, user.id));
     }
-    if (productId) await db.delete(schema.products).where(eq(schema.products.id, productId));
+    if (productId) {
+      await db.execute(sql`DELETE FROM email_outbox WHERE kind = 'low_stock' AND (payload->>'variantId')::int IN (SELECT id FROM product_variants WHERE product_id = ${productId})`);
+      await db.delete(schema.products).where(eq(schema.products.id, productId));
+    }
     if (categoryId) await db.delete(schema.categories).where(eq(schema.categories.id, categoryId));
     await db.$client.end();
   });

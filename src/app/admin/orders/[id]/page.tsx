@@ -2,15 +2,16 @@ import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CancelPendingButton, FulfilmentActions } from "@/components/admin/order-actions";
+import { CancelPendingButton, FulfilmentActions, ResendEmailButton } from "@/components/admin/order-actions";
 import { RefundDialog } from "@/components/admin/refund-dialog";
 import { PAYMENT_STATUS_LABEL, RECEIPT_STATUS_LABEL, StatusBadge } from "@/components/admin/status-badge";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatMnt } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
 import { SHIPPING_LABELS } from "@/lib/shipping";
-import { adminOrder } from "@/server/admin";
+import { adminOrder, orderEmails } from "@/server/admin";
 import { FULFILMENT_NEXT } from "@/server/admin-core";
+import { EMAIL_KIND_LABEL, type EmailKind } from "@/server/email-core";
 import { parseOrderNumber } from "@/server/orders";
 
 export async function generateMetadata({ params }: PageProps<"/admin/orders/[id]">): Promise<Metadata> {
@@ -27,7 +28,24 @@ const EVENT_LABEL: Record<string, string> = {
   ebarimt_returned: "eBarimt буцаав",
   ebarimt_failed: "eBarimt амжилтгүй",
   payment_needs_refund: "Хожуу төлбөр — буцаах шаардлагатай",
+  email_sent: "Имэйл илгээв",
+  email_failed: "Имэйл илгээж чадсангүй",
+  email_requested: "Имэйл дахин илгээхийг хүсэв",
 };
+const EMAIL_STATUS: Record<string, { label: string; className: string }> = {
+  pending: { label: "Хүлээгдэж буй", className: "text-amber-700" },
+  sent: { label: "Илгээсэн", className: "text-emerald-700" },
+  failed: { label: "Амжилтгүй", className: "text-rose-700" },
+  skipped: { label: "Илгээгээгүй", className: "text-muted-foreground" },
+};
+const SKIP_REASON: Record<string, string> = {
+  blocked_recipient: "туршилтын хаяг",
+  not_configured: "Resend тохируулаагүй",
+  no_recipient: "хүлээн авагчгүй",
+  nothing_to_send: "илгээх зүйлгүй",
+};
+const eventNote = (type: string, note: string) =>
+  type.startsWith("email_") ? (EMAIL_KIND_LABEL[note.split(":")[0] as EmailKind] ?? note) + (note.includes(":") ? note.slice(note.indexOf(":")) : "") : (CANCEL_REASON[note] ?? note);
 const CANCEL_REASON: Record<string, string> = {
   hold_expired: "Төлбөрийн хугацаа дууссан",
   customer_cancelled: "Хэрэглэгч цуцалсан",
@@ -44,6 +62,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
   const orderId = parseOrderNumber(id);
   const o = orderId ? await adminOrder(orderId) : null;
   if (!o) notFound();
+  const emails = await orderEmails(o.id);
 
   const remaining = o.total_mnt - o.refunded_mnt;
   const lateMoney = o.payments.some((p) => p.status === "paid_needs_refund" || p.status === "amount_mismatch");
@@ -138,7 +157,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                   <div className="min-w-0">
                     <p>
                       {e.type === "status_changed" && e.status ? ORDER_STATUS_LABEL[e.status] ?? e.status : EVENT_LABEL[e.type] ?? e.type}
-                      {e.note && <span className="ml-2 text-muted-foreground">{CANCEL_REASON[e.note] ?? e.note}</span>}
+                      {e.note && <span className="ml-2 text-muted-foreground">{eventNote(e.type, e.note)}</span>}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {when(e.created_at)} · {e.actorLabel}
@@ -167,6 +186,35 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                 {o.carrier} · <span className="font-mono">{o.tracking_number}</span>
               </p>
             )}
+          </section>
+
+          <section className="space-y-3 rounded-2xl border bg-card p-5" data-testid="admin-emails">
+            <h2 className="font-medium">Имэйл</h2>
+            {emails.map((m) => {
+              const st = EMAIL_STATUS[m.status] ?? { label: m.status, className: "" };
+              return (
+                <div key={m.id} className="space-y-0.5">
+                  <p className="flex justify-between gap-2">
+                    <span>{EMAIL_KIND_LABEL[m.kind as EmailKind] ?? m.kind}</span>
+                    <span className={st.className}>{st.label}</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {m.sent_at ? when(m.sent_at) : when(m.created_at)}
+                    {m.status === "skipped" && m.last_error && ` · ${SKIP_REASON[m.last_error] ?? m.last_error}`}
+                    {m.status === "pending" && m.attempts > 0 && ` · ${m.attempts} оролдлого`}
+                  </p>
+                  {m.status !== "skipped" && m.status !== "sent" && m.last_error && <p className="font-mono text-xs break-all text-rose-700">{m.last_error}</p>}
+                </div>
+              );
+            })}
+            {emails.length === 0 && <p className="text-muted-foreground">Одоогоор имэйл илгээгээгүй.</p>}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {["paid", "processing", "shipped", "delivered", "partially_refunded"].includes(o.status) && (
+                <ResendEmailButton orderId={o.id} kind="order_confirmation" label="Баталгаажуулалт дахин илгээх" />
+              )}
+              {o.status === "shipped" && <ResendEmailButton orderId={o.id} kind="order_shipped" label="Хүргэлтийн имэйл илгээх" />}
+              {o.status === "delivered" && <ResendEmailButton orderId={o.id} kind="order_delivered" label="Хүргэгдсэн имэйл илгээх" />}
+            </div>
           </section>
 
           <section className="space-y-2 rounded-2xl border bg-card p-5">

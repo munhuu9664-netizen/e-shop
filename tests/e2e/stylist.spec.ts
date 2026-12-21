@@ -66,6 +66,8 @@ test("stylist: chip → streamed reply with a product card and the credit count"
   await panel(page).getByLabel("Стилистэд асуулт").fill("Өөр өнгөтэй нь бий юу?");
   await panel(page).getByLabel("Стилистэд асуулт").press("Enter");
   await expect(panel(page).getByTestId("stylist-reply")).toHaveCount(2);
+  // The empty reply bubble appears before the request is sent: wait for the request itself.
+  await expect.poll(() => bodies.length).toBe(2);
   expect(bodies[1]).toMatchObject({
     messages: [
       { role: "user" },

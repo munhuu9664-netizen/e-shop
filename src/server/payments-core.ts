@@ -11,6 +11,7 @@ import { VerifyError, isVerifyError } from "@/lib/verifymn/errors";
 import { rawPathAndQuery, SIGNATURE_HEADER, verifyCallbackSignature } from "@/lib/verifymn/signature";
 import type { CreateInvoiceBody, VerifyClient } from "@/lib/verifymn/types";
 import { reconcileReceipts } from "./ebarimt-core";
+import { enqueueLowStock, enqueueOrderEmail } from "./email-core";
 
 export { SIGNATURE_HEADER };
 
@@ -24,8 +25,10 @@ export type Deps = {
   /** Public origin for callbackUrl; live mode only sends it when it is https (docs). */
   appUrl?: string | null;
   vatEnabled: boolean;
-  /** Owner-facing alert (email arrives in phase 9; logged meanwhile). */
+  /** Owner-facing alert (logged + emailed to ADMIN_ALERT_EMAIL). */
   alert?: (message: string) => void;
+  /** Called after a transaction queued emails (the app sends them after the response). */
+  onEmailQueued?: () => void;
   sleep?: (ms: number) => Promise<void>;
 };
 
@@ -354,6 +357,9 @@ export async function markPaid(deps: Deps, invoiceId: string, source: Source, op
     await tx.execute(sql`UPDATE orders SET status = 'paid', paid_at = ${paidAt}::timestamptz, cancel_reason = NULL, updated_at = now() WHERE id = ${pay.order_id}`);
     await orderEvent(tx, pay.order_id, { status: "paid", type: "status_changed", note: outcome === "late_paid" ? "late_payment" : null, actor: "system" });
     await paymentEvent(tx, { invoiceId, orderId: pay.order_id, source, type: "paid" });
+    // Emails go out after the response (outbox); committing with the order means none is lost.
+    await enqueueOrderEmail(tx, pay.order_id, "order_confirmation");
+    await enqueueLowStock(tx, pay.order_id);
     // Bought lines leave the bag.
     if (o.user_id) {
       await tx.execute(sql`
@@ -363,6 +369,7 @@ export async function markPaid(deps: Deps, invoiceId: string, source: Source, op
     return outcome;
   });
 
+  if (result === "paid" || result === "late_paid") deps.onEmailQueued?.();
   if (result === "needs_refund") {
     deps.alert?.(`${orderNumber(pay.order_id)} цуцлагдсаны дараа төлөгдсөн ч нөөц хүрэлцэхгүй — мөнгийг буцаах шаардлагатай.`);
   }

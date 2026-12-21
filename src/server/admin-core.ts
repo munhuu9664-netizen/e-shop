@@ -11,6 +11,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/db/client";
 import { processReturns, ensureReceipt, type EbarimtDeps } from "./ebarimt-core";
+import { enqueueOrderEmail } from "./email-core";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 type Exec = Db | Tx;
@@ -43,6 +44,9 @@ export async function advanceOrder(db: Db, input: AdvanceInput): Promise<Advance
     await tx.execute(sql`
       INSERT INTO order_events (order_id, status, type, note, actor)
       VALUES (${input.orderId}, ${input.to}::order_status, 'status_changed', ${input.to === "shipped" ? `${carrier} · ${tracking}` : null}, ${`admin:${input.adminId}`})`);
+    // Customer emails for shipped (tracking) and delivered; sent after the response (outbox).
+    if (input.to === "shipped") await enqueueOrderEmail(tx, input.orderId, "order_shipped");
+    if (input.to === "delivered") await enqueueOrderEmail(tx, input.orderId, "order_delivered");
     return { ok: true } as const;
   });
 }
@@ -142,6 +146,7 @@ export async function recordRefund(deps: EbarimtDeps, input: RefundInput): Promi
       // (A still-pending one may already exist at eBarimt: ensureReceipt resolves it with its
       // own key first and then returns it as well, because its amount will not match.)
       await tx.execute(sql`UPDATE ebarimt_receipts SET status = 'return_pending', updated_at = now() WHERE order_id = ${input.orderId} AND status = 'issued'`);
+      await enqueueOrderEmail(tx, input.orderId, "order_refunded", { key: `order_refunded:${refund.id}`, payload: { amountMnt: input.amountMnt, refundedMnt: refunded } });
       return { refundId: refund.id, status, refundedMnt: refunded };
     });
   } catch (e) {

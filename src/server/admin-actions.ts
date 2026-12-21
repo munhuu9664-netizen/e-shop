@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { advanceOrder, recordRefund, type RefundError } from "./admin-core";
 import { ebarimtDeps } from "./ebarimt";
+import { scheduleEmailFlush } from "./email";
+import { resendOrderEmail } from "./email-core";
 import { cancelPendingOrder, rateLimit } from "./payments-core";
 import { sql } from "drizzle-orm";
 
@@ -25,7 +27,10 @@ export async function advanceOrderAction(_prev: ActionState, form: FormData): Pr
   if (!p.success) return { error: "Буруу хүсэлт." };
   const r = await advanceOrder(db(), { ...p.data, adminId: admin.id });
   refresh();
-  if (r.ok) return { ok: true };
+  if (r.ok) {
+    scheduleEmailFlush(); // shipped / delivered email
+    return { ok: true };
+  }
   return {
     error:
       r.error === "tracking_required"
@@ -78,7 +83,10 @@ export async function refundAction(_prev: ActionState, form: FormData): Promise<
   });
   refresh();
   if (restock.length) updateTag("products"); // storefront stock
-  if (r.ok) return { ok: true };
+  if (r.ok) {
+    scheduleEmailFlush(); // refund email
+    return { ok: true };
+  }
   const field = { amount_invalid: "amount", amount_exceeds: "amount", duplicate_reference: "bankReference", reference_required: "bankReference", reason_required: "reason", bad_restock: "restock" }[
     r.error as string
   ];
@@ -102,5 +110,29 @@ export async function updateStockAction(input: { variantId: number; stock: numbe
   if (!r.rows.length) return { error: "Хувилбар олдсонгүй." };
   console.info(`[inventory] variant ${p.data.variantId} set to ${p.data.stock} by admin:${admin.id}`);
   updateTag("products");
+  return { ok: true };
+}
+
+/** Which customer emails an admin may send again, by order status. */
+const RESENDABLE: Record<"order_confirmation" | "order_shipped" | "order_delivered", string[]> = {
+  order_confirmation: ["paid", "processing", "shipped", "delivered", "partially_refunded"],
+  order_shipped: ["shipped"],
+  order_delivered: ["delivered"],
+};
+
+const resendSchema = z.object({ orderId: z.number().int().positive(), kind: z.enum(["order_confirmation", "order_shipped", "order_delivered"]) });
+
+export async function resendOrderEmailAction(input: { orderId: number; kind: "order_confirmation" | "order_shipped" | "order_delivered" }): Promise<ActionState> {
+  const admin = await requireAdmin("/admin/orders");
+  const p = resendSchema.safeParse(input);
+  if (!p.success) return { error: "Буруу хүсэлт." };
+  if (!(await rateLimit(db(), `email-resend:${admin.id}`, 10, 60))) return { error: "Хэт олон хүсэлт. Түр хүлээнэ үү." };
+  const r = await db().execute(sql`SELECT status FROM orders WHERE id = ${p.data.orderId}`);
+  const status = (r.rows[0] as { status: string } | undefined)?.status;
+  if (!status) return { error: "Захиалга олдсонгүй." };
+  if (!RESENDABLE[p.data.kind].includes(status)) return { error: "Энэ төлөвт энэ имэйлийг илгээхгүй." };
+  await resendOrderEmail(db(), p.data.orderId, p.data.kind, `admin:${admin.id}`);
+  scheduleEmailFlush();
+  refresh();
   return { ok: true };
 }

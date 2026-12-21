@@ -5,6 +5,7 @@ import { assertPaymentModeSafe, getEnv } from "@/lib/env";
 import { createLiveClient } from "@/lib/verifymn/live";
 import { createMockClient } from "@/lib/verifymn/mock";
 import type { VerifyClient } from "@/lib/verifymn/types";
+import { alertOwner, scheduleEmailFlush } from "./email";
 import type { Deps } from "./payments-core";
 
 /**
@@ -32,11 +33,6 @@ function verifyClient(): VerifyClient {
   return client;
 }
 
-/** Owner alerts: email arrives with Resend in phase 9; until then a greppable log line. */
-function alertOwner(message: string) {
-  console.error(`[admin-alert] ${message}`);
-}
-
 export function paymentDeps(): Deps {
   return {
     db: db(),
@@ -44,6 +40,7 @@ export function paymentDeps(): Deps {
     appUrl: process.env.NEXT_PUBLIC_APP_URL ?? null,
     vatEnabled: VAT_ENABLED,
     alert: alertOwner,
+    onEmailQueued: scheduleEmailFlush,
   };
 }
 

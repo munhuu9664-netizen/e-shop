@@ -43,6 +43,13 @@
       "when": 1797598760931,
       "tag": "0005_ebarimt_request_body",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797845545633,
+      "tag": "0006_email_outbox",
+      "breakpoints": true
     }
   ]
 }
