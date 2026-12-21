@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ProductCard } from "@/components/shop/product-card";
 import { WishlistEmptyWhenCleared, WishlistItem } from "@/components/shop/wishlist-item";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
 import { getShopState } from "@/server/cart";
@@ -18,9 +19,9 @@ function Empty() {
       <HeartIcon className="size-10 text-muted-foreground" strokeWidth={1.25} />
       <p className="font-heading text-2xl italic">Хадгалсан бараа алга</p>
       <p className="text-sm text-muted-foreground">Барааны хуудсан дээрх «Хадгалах» товчийг дарж энд цуглуулаарай.</p>
-      <Button className="rounded-full" render={<Link href="/products" />}>
+      <Link href="/products" className={cn(buttonVariants(), "rounded-full")}>
         Дэлгүүр хэсэх
-      </Button>
+      </Link>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -422,9 +422,9 @@ export function ProductEditor({ initial, categories }: { initial: EditorProduct;
           <div className="ml-auto flex flex-wrap gap-2">
             {p.id && (
               <>
-                <Button variant="ghost" className="rounded-full" render={<Link href={`/products/${initial.slug}`} target="_blank" />}>
+                <Link href={`/products/${initial.slug}`} target="_blank" className={cn(buttonVariants({ variant: "ghost" }), "rounded-full")}>
                   <ExternalLinkIcon /> Дэлгүүрт харах
-                </Button>
+                </Link>
                 <Button type="button" variant="outline" className="rounded-full" disabled={saving} onClick={archive}>
                   <ArchiveIcon /> {p.status === "archived" ? "Архиваас гаргах" : "Архивлах"}
                 </Button>

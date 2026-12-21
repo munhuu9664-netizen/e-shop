@@ -6,7 +6,8 @@ import { notFound } from "next/navigation";
 import { OrderTimeline } from "@/components/account/order-timeline";
 import { ReviewDialog } from "@/components/account/review-dialog";
 import { ReceiptPanel } from "@/components/checkout/receipt-panel";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { db } from "@/db";
 import { requireUser } from "@/lib/auth/session";
 import { SHIPPING_RATES_MNT, SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/constants";
@@ -64,9 +65,9 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
       {order.status === "pending" && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5 text-sm">
           <span>Төлбөр хүлээгдэж байна. Бараа таны нэр дээр түр хадгалагдсан.</span>
-          <Button className="rounded-full" render={<Link href={`/checkout/pay/${order.id}`} />}>
+          <Link href={`/checkout/pay/${order.id}`} className={cn(buttonVariants(), "rounded-full")}>
             Төлбөр үргэлжлүүлэх
-          </Button>
+          </Link>
         </div>
       )}
       {order.status === "cancelled" && (

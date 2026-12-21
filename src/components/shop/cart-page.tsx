@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SHIPPING_RATES_MNT } from "@/lib/constants";
 import { formatMnt } from "@/lib/money";
 import { cartSubtotal } from "@/lib/shop-types";
@@ -38,9 +39,9 @@ export function CartPageBody() {
           </div>
         </dl>
         {ubOnly && <p className="rounded-xl bg-secondary/60 p-3 text-xs">Таны сагсанд зөвхөн Улаанбаатарт хүргэгдэх том бараа байна.</p>}
-        <Button className="h-11 w-full rounded-full" render={<Link href="/checkout" />}>
+        <Link href="/checkout" className={cn(buttonVariants(), "h-11 w-full rounded-full")}>
           Захиалах
-        </Button>
+        </Link>
         <p className="text-center text-xs text-muted-foreground">Үнэд НӨАТ орсон. Төлбөрийг QPay-ээр хүлээн авна.</p>
       </aside>
     </div>

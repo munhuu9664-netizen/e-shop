@@ -4,7 +4,7 @@ import { LayoutDashboardIcon, LogOutIcon, MenuIcon, PackageIcon, SearchIcon, Use
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -73,9 +73,9 @@ export function AccountMenu({ user, isAdmin }: { user: { name: string; email: st
   const router = useRouter();
   if (!user) {
     return (
-      <Button variant="ghost" size="icon" aria-label="Нэвтрэх" render={<Link href="/auth/sign-in" />}>
+      <Link href="/auth/sign-in" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Нэвтрэх">
         <UserIcon />
-      </Button>
+      </Link>
     );
   }
   return (

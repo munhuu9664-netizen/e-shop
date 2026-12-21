@@ -4,7 +4,8 @@ import { XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { COMPARE_MIN } from "@/lib/cart-limits";
 import { compareHref, useCompare } from "@/lib/compare-store";
 
@@ -21,9 +22,9 @@ export function CompareFromStore() {
     <div className="space-y-4 py-10 text-center">
       <p className="font-heading text-2xl italic">Харьцуулах бараа сонгоогүй байна</p>
       <p className="text-sm text-muted-foreground">Барааны хуудсан дээрх «Харьцуулах» товчоор 2–4 бараа сонгоно уу.</p>
-      <Button className="rounded-full" render={<Link href="/products" />}>
+      <Link href="/products" className={cn(buttonVariants(), "rounded-full")}>
         Бараа үзэх
-      </Button>
+      </Link>
     </div>
   );
 }

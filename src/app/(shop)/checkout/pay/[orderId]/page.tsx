@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PayView } from "@/components/checkout/pay-view";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
 import { QPAY_PAYEE_DISPLAY_NAME } from "@/lib/constants";
@@ -27,9 +28,9 @@ async function Pay({ params }: { params: PageProps<"/checkout/pay/[orderId]">["p
     return (
       <div className="space-y-4 rounded-2xl border bg-card p-6">
         <p>Төлбөрийн нэхэмжлэх бэлэн биш байна. Түр хүлээгээд хуудсаа дахин ачаална уу.</p>
-        <Button variant="outline" className="rounded-full" render={<Link href="/cart" />}>
+        <Link href="/cart" className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}>
           Сагс руу буцах
-        </Button>
+        </Link>
       </div>
     );
   }

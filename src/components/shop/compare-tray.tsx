@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { COMPARE_MAX, COMPARE_MIN } from "@/lib/cart-limits";
 import { compareHref, useCompare, type CompareItem } from "@/lib/compare-store";
 import { cn } from "@/lib/utils";
@@ -45,9 +45,9 @@ export function CompareTray() {
           Цэвэрлэх
         </Button>
         {ready ? (
-          <Button className="rounded-full" render={<Link href={compareHref(items)} />}>
+          <Link href={compareHref(items)} className={cn(buttonVariants(), "rounded-full")}>
             Харьцуулах ({items.length})
-          </Button>
+          </Link>
         ) : (
           <Button className="rounded-full" disabled title={`Дор хаяж ${COMPARE_MIN} бараа сонгоно уу`}>
             {COMPARE_MIN - items.length} бараа нэмнэ үү

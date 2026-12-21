@@ -4,7 +4,7 @@ import { MinusIcon, PlusIcon, ShoppingBagIcon, TruckIcon, XIcon } from "lucide-r
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { MAX_LINE_QTY } from "@/lib/cart-limits";
 import { FREE_SHIPPING_THRESHOLD_MNT } from "@/lib/constants";
@@ -145,9 +145,9 @@ export function EmptyCart({ onNavigate }: { onNavigate?: () => void }) {
         <p className="font-heading text-2xl italic">Сагс хоосон байна</p>
         <p className="text-sm text-muted-foreground">Таалагдсан зүйлээ сагсандаа нэмээрэй.</p>
       </div>
-      <Button className="rounded-full" render={<Link href="/products" onClick={onNavigate} />}>
+      <Link href="/products" onClick={onNavigate} className={cn(buttonVariants(), "rounded-full")}>
         Дэлгүүр хэсэх
-      </Button>
+      </Link>
     </div>
   );
 }
@@ -183,12 +183,12 @@ function DrawerBody({ close }: { close: () => void }) {
           <span className="text-lg tabular-nums">{formatMnt(subtotal)}</span>
         </div>
         <p className="text-xs text-muted-foreground">Хүргэлтийн төлбөрийг дараагийн алхамд тооцно. Үнэд НӨАТ орсон.</p>
-        <Button className="h-11 rounded-full" render={<Link href="/checkout" onClick={close} />}>
+        <Link href="/checkout" onClick={close} className={cn(buttonVariants(), "h-11 rounded-full")}>
           Захиалах
-        </Button>
-        <Button variant="outline" className="rounded-full" render={<Link href="/cart" onClick={close} />}>
+        </Link>
+        <Link href="/cart" onClick={close} className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}>
           Сагс харах
-        </Button>
+        </Link>
       </SheetFooter>
     </>
   );

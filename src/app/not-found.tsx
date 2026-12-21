@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function NotFound() {
   return (
@@ -7,9 +8,9 @@ export default function NotFound() {
       <p className="font-mono text-xs tracking-widest text-muted-foreground">404</p>
       <h1 className="text-5xl italic">Энэ өрөө хоосон байна</h1>
       <p className="max-w-md text-muted-foreground">Таны хайсан хуудас олдсонгүй. Магадгүй зөөгдсөн эсвэл хэзээ ч байгаагүй.</p>
-      <Button className="rounded-full px-6" render={<Link href="/" />}>
+      <Link href="/" className={cn(buttonVariants(), "rounded-full px-6")}>
         Нүүр хуудас руу
-      </Button>
+      </Link>
     </main>
   );
 }

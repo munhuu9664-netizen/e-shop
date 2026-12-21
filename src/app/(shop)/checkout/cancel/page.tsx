@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
 import { isPaidLike } from "@/lib/order-status";
@@ -35,12 +36,12 @@ async function Cancelled({ searchParams }: { searchParams: PageProps<"/checkout/
         Хэрэв та аль хэдийн төлсөн бол санаа зовох хэрэггүй: нэхэмжлэх 24 цагийн турш хянагдаж, төлбөр орвол захиалгыг сэргээх эсвэл мөнгийг буцаана.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button className="rounded-full" render={<Link href="/cart" />}>
+        <Link href="/cart" className={cn(buttonVariants(), "rounded-full")}>
           Сагс руу буцах
-        </Button>
-        <Button variant="outline" className="rounded-full" render={<Link href="/products" />}>
+        </Link>
+        <Link href="/products" className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}>
           Дэлгүүр хэсэх
-        </Button>
+        </Link>
       </div>
     </div>
   );

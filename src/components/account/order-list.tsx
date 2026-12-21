@@ -1,7 +1,8 @@
 import { PackageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { formatMnt } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
 import type { OrderPreview } from "@/server/account";
@@ -34,9 +35,9 @@ export function OrderList({ orders }: { orders: OrderPreview[] }) {
               {ORDER_STATUS_LABEL[o.status] ?? o.status}
             </span>
             {o.status === "pending" && (
-              <Button size="sm" className="rounded-full" render={<Link href={`/checkout/pay/${o.id}`} />}>
+              <Link href={`/checkout/pay/${o.id}`} className={cn(buttonVariants({ size: "sm" }), "rounded-full")}>
                 Төлбөр үргэлжлүүлэх
-              </Button>
+              </Link>
             )}
             <span className="tabular-nums">{formatMnt(o.totalMnt)}</span>
           </span>
@@ -50,9 +51,9 @@ export function NoOrders() {
   return (
     <div className="space-y-3 rounded-2xl border border-dashed p-8 text-center text-sm">
       <p className="text-muted-foreground">Одоогоор захиалга алга.</p>
-      <Button className="rounded-full" render={<Link href="/products" />}>
+      <Link href="/products" className={cn(buttonVariants(), "rounded-full")}>
         Бараа үзэх
-      </Button>
+      </Link>
     </div>
   );
 }

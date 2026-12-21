@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
 import { getShopState } from "@/server/cart";
@@ -17,9 +18,9 @@ async function Checkout() {
     return (
       <div className="space-y-4 py-10 text-center">
         <p className="font-heading text-2xl italic">Сагс хоосон байна</p>
-        <Button className="rounded-full" render={<Link href="/products" />}>
+        <Link href="/products" className={cn(buttonVariants(), "rounded-full")}>
           Дэлгүүр хэсэх
-        </Button>
+        </Link>
       </div>
     );
   }

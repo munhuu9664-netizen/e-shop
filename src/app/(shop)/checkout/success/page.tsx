@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ReceiptPanel } from "@/components/checkout/receipt-panel";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireUser } from "@/lib/auth/session";
 import { formatMnt } from "@/lib/money";
@@ -55,12 +56,12 @@ async function Success({ searchParams }: { searchParams: PageProps<"/checkout/su
       </div>
       <ReceiptPanel orderId={order.id} issued={receipt?.ddtd ? { ddtd: receipt.ddtd, business: receipt.business, amountMnt: receipt.amountMnt } : null} eligible={receiptEligible(order)} />
       <div className="flex flex-wrap justify-center gap-3">
-        <Button className="rounded-full" render={<Link href={`/account/orders/${order.id}`} />}>
+        <Link href={`/account/orders/${order.id}`} className={cn(buttonVariants(), "rounded-full")}>
           Захиалга харах
-        </Button>
-        <Button variant="outline" className="rounded-full" render={<Link href="/products" />}>
+        </Link>
+        <Link href="/products" className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}>
           Дэлгүүр үргэлжлүүлэх
-        </Button>
+        </Link>
       </div>
     </div>
   );

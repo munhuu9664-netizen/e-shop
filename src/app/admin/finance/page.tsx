@@ -1,7 +1,8 @@
 import { DownloadIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { requireAdmin } from "@/lib/auth/session";
@@ -35,9 +36,9 @@ export default async function FinancePage({ searchParams }: PageProps<"/admin/fi
         <Button type="submit" variant="outline" className="rounded-full">
           Харах
         </Button>
-        <Button className="rounded-full" render={<Link href={`/admin/finance/export?from=${from}&to=${to}`} prefetch={false} />} data-testid="finance-export">
+        <Link href={`/admin/finance/export?from=${from}&to=${to}`} prefetch={false} className={cn(buttonVariants(), "rounded-full")} data-testid="finance-export">
           <DownloadIcon /> CSV татах
-        </Button>
+        </Link>
       </form>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

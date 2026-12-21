@@ -1,7 +1,7 @@
 import { HeartIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { getSessionUser, isAdmin } from "@/lib/auth/session";
 import { POPULAR_SEARCHES } from "@/lib/flags";
 import { getCategories, getSearchIndex } from "@/server/catalog";
@@ -39,9 +39,9 @@ export async function SiteHeader() {
         </div>
         <div className="ml-auto flex items-center md:ml-0">
           <MobileSearch {...search} />
-          <Button variant="ghost" size="icon" aria-label="Хадгалсан бараа" render={<Link href="/wishlist" />}>
+          <Link href="/wishlist" className={buttonVariants({ variant: "ghost", size: "icon" })} aria-label="Хадгалсан бараа">
             <HeartIcon />
-          </Button>
+          </Link>
           <Suspense
             fallback={
               <Button variant="ghost" size="icon" aria-label="Бүртгэл" disabled>

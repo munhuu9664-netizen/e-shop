@@ -2,7 +2,7 @@ import { PlusIcon, SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatMnt } from "@/lib/money";
@@ -31,9 +31,9 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
             <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input name="q" defaultValue={query} placeholder="Нэр, slug, SKU" className="rounded-full pl-9" aria-label="Бараа хайх" />
           </form>
-          <Button className="rounded-full" render={<Link href="/admin/products/new" />}>
+          <Link href="/admin/products/new" className={cn(buttonVariants(), "rounded-full")}>
             <PlusIcon /> Шинэ бараа
-          </Button>
+          </Link>
         </div>
       </div>
       <nav className="flex gap-1 text-sm" aria-label="Төлөвөөр шүүх">

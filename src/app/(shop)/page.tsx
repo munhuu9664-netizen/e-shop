@@ -5,7 +5,8 @@ import { HeroScroll } from "@/components/shop/hero-scroll";
 import { Price } from "@/components/shop/price";
 import { ProductCard } from "@/components/shop/product-card";
 import { Stars } from "@/components/shop/stars";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { FREE_SHIPPING_THRESHOLD_MNT, GIFT_THRESHOLD_MNT, STORE_TAGLINE } from "@/lib/constants";
 import { SHOW_SAMPLE_CONTENT } from "@/lib/flags";
 import { formatMnt } from "@/lib/money";
@@ -51,19 +52,12 @@ export default async function HomePage() {
             <h1 className="text-5xl leading-[1.05] italic md:text-7xl">{STORE_TAGLINE}</h1>
             <p className="max-w-md text-lg opacity-80">Удаан эдэлгээтэй, байгалийн материалтай эд зүйлсээр гэрээ дулаацуул.</p>
             <div className="flex flex-wrap gap-3">
-              <Button
-                className="h-11 rounded-full px-6 group-data-[night=true]/hero:bg-[oklch(0.95_0.012_75)] group-data-[night=true]/hero:text-primary"
-                render={<Link href="/products" />}
-              >
+              <Link href="/products" className={cn(buttonVariants(), "h-11 rounded-full px-6 group-data-[night=true]/hero:bg-[oklch(0.95_0.012_75)] group-data-[night=true]/hero:text-primary")}>
                 Бүх бараа
-              </Button>
-              <Button
-                variant="outline"
-                className="h-11 rounded-full bg-transparent px-6 group-data-[night=true]/hero:border-[oklch(0.95_0.012_75/40%)] group-data-[night=true]/hero:text-inherit"
-                render={<Link href="/products?sort=newest" />}
-              >
+              </Link>
+              <Link href="/products?sort=newest" className={cn(buttonVariants({ variant: "outline" }), "h-11 rounded-full bg-transparent px-6 group-data-[night=true]/hero:border-[oklch(0.95_0.012_75/40%)] group-data-[night=true]/hero:text-inherit")}>
                 Шинэ ирсэн
-              </Button>
+              </Link>
             </div>
           </div>
 
@@ -147,9 +141,9 @@ export default async function HomePage() {
               {formatMnt(GIFT_THRESHOLD_MNT)}-өөс доош
             </h2>
             <p className="max-w-sm text-muted-foreground">Ваар, аяга, ноолууран малгай — бэлэглэхэд бэлэн {giftCount} бараа.</p>
-            <Button className="h-11 rounded-full px-6" render={<Link href={`/products?maxPrice=${GIFT_THRESHOLD_MNT}`} />}>
+            <Link href={`/products?maxPrice=${GIFT_THRESHOLD_MNT}`} className={cn(buttonVariants(), "h-11 rounded-full px-6")}>
               Бэлэг сонгох
-            </Button>
+            </Link>
           </div>
           <div className="relative min-h-64">
             <Image src="/placeholders/photos/speckled-mug-set-1.jpg" alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
@@ -168,9 +162,9 @@ export default async function HomePage() {
             <p className="max-w-md text-muted-foreground">
               Өрөөгөө тайлбарлаад зөвлөгөө ав. Стилист манай бараанаас санал болгоно, захиалгын төлөвийг ч хэлж өгнө.
             </p>
-            <Button variant="outline" className="h-11 rounded-full px-6" render={<Link href="/?stylist=1" scroll={false} />}>
+            <Link href="/?stylist=1" scroll={false} className={cn(buttonVariants({ variant: "outline" }), "h-11 rounded-full px-6")}>
               Стилисттэй ярилцах
-            </Button>
+            </Link>
           </div>
           <div className="space-y-3 rounded-2xl border bg-card p-6" aria-label="Жишээ яриа">
             <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">
