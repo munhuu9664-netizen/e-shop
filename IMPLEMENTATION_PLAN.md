@@ -193,7 +193,7 @@ Prompt §8-ийн бүх хүснэгт. Нэмэлт/тодруулга:
 - `/checkout/pay/[orderId]`: QR, банкны апп deeplink (mobile), дүн, ORD дугаар, «БАТУ МАЙНД» тайлбар, countdown, «Төлбөр шалгах», «Цуцлах»; 3 сек polling, tab нуугдвал зогсоно.
 - `/api/payments/[orderId]/status`: эзэмшил, rate limit, 3 сек cache.
 - `/api/verify/qpay/callback`: raw path+query, HMAC-SHA256 (timing-safe, одоогийн + өмнөх нууц), t ±5 мин → 401; invoiceId DB-тэй тулгах; GET; `markPaid`; 200. Шалгаж чадахгүй бол 503. Log-д нууц, бүтэн signature бичихгүй.
-- `/api/cron/reconcile` + `vercel.json` cron (`*/5 * * * *`).
+- `/api/cron/reconcile` + `vercel.json` cron. ✏ Hobby багц дээр: Vercel өдөрт 1 (`0 20 * * *`), 5 минут тутмыг `.github/workflows/cron-reconcile.yml` (secrets `CRON_URL`, `CRON_SECRET`).
 - `/checkout/success` (DB/Verify-ээс шалгана, URL-д итгэхгүй), `/checkout/cancel`.
 - `/account/orders`-д нээлттэй төлбөр → «Төлбөр үргэлжлүүлэх».
 - **Шалгуур — заавал тестүүд (Vitest + Neon test branch, Verify mock):**

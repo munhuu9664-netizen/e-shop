@@ -1,0 +1,43 @@
+# Every-5-minute trigger for /api/cron/reconcile while the project is on Vercel Hobby,
+# which only allows daily crons (vercel.json keeps a daily run as a backstop).
+# Expires stock holds, re-checks unpaid invoices and retries queued emails.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   CRON_URL    — production site origin, e.g. https://maison.example (no trailing slash)
+#   CRON_SECRET — the same value as CRON_SECRET in Vercel's environment variables
+#
+# GitHub runs schedules only from the default branch, can start them several minutes
+# late, and pauses them after 60 days without commits in a public repo.
+name: cron-reconcile
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cron-reconcile
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/cron/reconcile
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::warning::CRON_URL or CRON_SECRET secret is not set; skipping."
+            exit 0
+          fi
+          status=$(curl -sS -o body.json -w '%{http_code}' --max-time 60 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${CRON_URL%/}/api/cron/reconcile")
+          echo "HTTP $status"
+          cat body.json; echo
+          [ "$status" = "200" ]
