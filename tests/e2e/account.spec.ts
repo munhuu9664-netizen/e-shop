@@ -163,3 +163,18 @@ test("account: name, timeline, review after delivery, orders list, delete", asyn
   await page.goto("/products/dune-stoneware-vase#reviews");
   await expect(page.locator("#reviews li").filter({ hasText: body })).toHaveCount(0);
 });
+
+test("expired session cache: public pages refresh it in the proxy, the bag still loads", async ({ page, context }, info) => {
+  await signUp(page, `${info.project.name}-cache`);
+  // Simulate the 5-minute session_data cookie running out (the session_token stays).
+  const all = await context.cookies();
+  expect(all.some((c) => c.name.endsWith("session_token"))).toBe(true);
+  await context.clearCookies({ name: /session_data$/ });
+
+  const res = await page.goto("/cart");
+  // The proxy minted a fresh cache cookie; the render never had to (that used to throw).
+  expect((await res!.allHeaders())["set-cookie"] ?? "").toContain("session_data");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("Сагсыг ачаалж чадсангүй")).toHaveCount(0);
+  expect((await context.cookies()).some((c) => c.name.endsWith("session_data"))).toBe(true);
+});
